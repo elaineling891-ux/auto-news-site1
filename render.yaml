@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: auto-news-site
+    env: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app
+    envVars:
+      - key: ADMIN_TOKEN
+        generateValue: true
+      - key: REWRITE_LEVEL
+        value: "2"
+      - key: SITE_NAME
+        value: "Daily Pulse"
+      - key: SITE_TAGLINE
+        value: "Fresh headlines, simplified"
+      - key: BASE_URL
+        value: "https://YOUR_RENDER_URL"  # replace after first deploy
+cronJobs:
+  - name: fetch-news-hourly
+    schedule: "0 * * * *" # every hour
+    env: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: "python -c \"import requests,os;print(requests.get(f'${RENDER_EXTERNAL_URL}/cron/fetch?token={ADMIN_TOKEN}').text)\""
